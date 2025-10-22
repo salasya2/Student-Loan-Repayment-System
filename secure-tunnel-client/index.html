@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔒 Secure Tunnel Client</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🔒 Secure Tunnel Client</h1>
+                <p>Military-grade secure file sharing with end-to-end encryption</p>
+            </div>
+            <div class="security-badges">
+                <span class="badge">🔐 AES-256 Encryption</span>
+                <span class="badge">🛡️ Zero-Knowledge</span>
+                <span class="badge">🔒 Military-Grade</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Connection Status -->
+            <div class="status-panel" id="statusPanel">
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot disconnected"></span>
+                    <span class="status-text">Disconnected</span>
+                </div>
+                <div class="connection-info" id="connectionInfo">
+                    <p>Enter a tunnel ID to connect to a secure tunnel</p>
+                </div>
+            </div>
+
+            <!-- Tunnel Connection -->
+            <div class="connection-panel" id="connectionPanel">
+                <div class="panel-header">
+                    <h2>🔗 Connect to Secure Tunnel</h2>
+                    <p>Enter the tunnel ID shared by the admin user</p>
+                </div>
+                
+                <div class="connection-form">
+                    <div class="input-group">
+                        <label for="tunnelId">Tunnel ID:</label>
+                        <input 
+                            type="text" 
+                            id="tunnelId" 
+                            placeholder="Enter tunnel ID (e.g., tunnel_abc123...)"
+                            maxlength="100"
+                        >
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="userName">Your Name:</label>
+                        <input 
+                            type="text" 
+                            id="userName" 
+                            placeholder="Enter your name"
+                            maxlength="50"
+                        >
+                    </div>
+                    
+                    <button id="connectBtn" class="connect-btn">
+                        <span class="btn-icon">🔌</span>
+                        Connect to Tunnel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tunnel Active Panel -->
+            <div class="tunnel-panel hidden" id="tunnelPanel">
+                <div class="panel-header">
+                    <h2>🔒 Secure Tunnel Active</h2>
+                    <div class="tunnel-info">
+                        <span class="tunnel-id" id="currentTunnelId">tunnel_abc123...</span>
+                        <button id="disconnectBtn" class="disconnect-btn">Disconnect</button>
+                    </div>
+                </div>
+
+                <!-- File Sharing Section -->
+                <div class="file-section">
+                    <h3>📁 Share Files Securely</h3>
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <div class="upload-content">
+                            <div class="upload-icon">📤</div>
+                            <p>Drag & drop files here or click to select</p>
+                            <input type="file" id="fileInput" multiple hidden>
+                        </div>
+                    </div>
+                    
+                    <div class="selected-files" id="selectedFiles"></div>
+                    
+                    <div class="upload-controls">
+                        <button id="uploadBtn" class="upload-btn" disabled>
+                            <span class="btn-icon">🔒</span>
+                            Upload Securely
+                        </button>
+                        <div class="upload-progress" id="uploadProgress" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <span class="progress-text" id="progressText">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Section -->
+                <div class="chat-section">
+                    <h3>💬 Secure Chat</h3>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="system-message">
+                                <span class="message-time">System</span>
+                                <span class="message-content">Connected to secure tunnel. All messages are end-to-end encrypted.</span>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input">
+                            <input 
+                                type="text" 
+                                id="messageInput" 
+                                placeholder="Type your secure message..."
+                                maxlength="500"
+                            >
+                            <button id="sendBtn" class="send-btn">
+                                <span class="btn-icon">📨</span>
+                                Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Received Files Section -->
+                <div class="received-section">
+                    <h3>📥 Received Files</h3>
+                    <div class="received-files" id="receivedFiles">
+                        <div class="empty-state">
+                            <div class="empty-icon">📂</div>
+                            <p>No files received yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Panel -->
+            <div class="error-panel hidden" id="errorPanel">
+                <div class="error-content">
+                    <span class="error-icon">❌</span>
+                    <span class="error-message" id="errorMessage"></span>
+                </div>
+                <button id="dismissError" class="dismiss-btn">Dismiss</button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>🔒 Secure Tunnel Client - End-to-End Encrypted File Sharing</p>
+                <p>Your data is protected with military-grade encryption. Server never sees your files.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="tunnel-client.js"></script>
+    <script src="security-utils.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

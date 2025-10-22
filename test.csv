@@ -1,0 +1,11 @@
+Employee,work_year,experience_level,employment_type,job_title,salary,salary_currency,salary_n_usd,Loan Amount,remote_ratio,company_location,company_size,optedIn,Employer_Match,Annual Contribution,email,Year_to_payoff
+John Jones,2025,EX,FT,Head of Data,348516,USD,348516,66097.38,0,US,M,Yes,1000,10526,john.jones@example.com,1.3
+Chris Moore,2025,EX,FT,Head of Data,232344,USD,232344,0,0,US,M,No,2000,10200,chris.moore@example.com,0
+Chris Moore,2025,EX,FT,Head of Data,232344,USD,_232344,0,0,US,M,No,1500,24878,test@gmail.com,0
+Sophia Thomas,2025,SE,FT,Data Scientist,145400,USD,145400,50155.33,0,US,M,Yes,900,10760,test1@gmail.com,2.3
+Laura Moore,2025,SE,FT,Data Scientist,81600,USD,81600,0,0,US,M,No,2100,18642,laura.moore@example.com,0
+James Thomas,2025,MI,FT,Engineer,160000,USD,160000,0,100,US,M,No,8900,22980,james.thomas@example.com,0
+Mia Taylor,2025,MI,FT,Engineer,140000,USD,140000,10630.6,100,US,M,Yes,360,13165,mia.taylor@example.com,0.7
+Andrew Gonzalez,2025,SE,FT,AI Product Lead,175000,USD,175000,0,100,US,M,No,5400,29328,andrew.gonzalez@example.com,0
+James Wilson,2025,SE,FT,AI Product Lead,152900,USD,152900,65537.2,100,US,M,Yes,2300,24683,james.wilson@example.com,2
+

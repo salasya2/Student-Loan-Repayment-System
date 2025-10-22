@@ -3,127 +3,180 @@ import React, { useEffect, useMemo, useState } from "react";
 export default function LoanCalculator({ loanAmount, salary, currentContribution, onCalculate }){
   const [contrib, setContrib] = useState(currentContribution || 3000);
 
-  // 50% match up to $5000 cap (your rule)
+  // 50% match up to 5% of salary cap, but allow contributions up to 2000+ regardless of salary
   const match = useMemo(()=>{
-    const half = Math.min(contrib * 0.5, 5000);
-    return Math.round(half);
-  },[contrib]);
+    const maxMatch = Math.min(contrib *2, salary * 0.05);
+    return Math.round(maxMatch);
+  },[contrib, salary]);
 
-  // years saved & savings (simple illustrative math)
-  const payoffNoMatchYears = 11.8;
-  const payoffWithMatchYears = 6.0;
+  // Calculate loan payoff details dynamically
+  const interestRate = 0.055; // 5.5% average interest rate
+  
+  // Calculate payoff without employer match (employee contribution only)
+  const payoffNoMatchYears = useMemo(() => {
+    if (loanAmount <= 0 || contrib <= 0) return 0;
+    const monthlyPayment = contrib / 12;
+    const monthlyRate = interestRate / 12;
+    if (monthlyRate === 0) return loanAmount / contrib;
+    
+    const months = -Math.log(1 - (loanAmount * monthlyRate) / monthlyPayment) / Math.log(1 + monthlyRate);
+    return months / 12;
+  }, [loanAmount, contrib, interestRate]);
+
+  // Calculate payoff with employer match
+  const payoffWithMatchYears = useMemo(() => {
+    if (loanAmount <= 0 || (contrib + match) <= 0) return 0;
+    const totalMonthlyPayment = (contrib + match) / 12;
+    const monthlyRate = interestRate / 12;
+    if (monthlyRate === 0) return loanAmount / (contrib + match);
+    
+    const months = -Math.log(1 - (loanAmount * monthlyRate) / totalMonthlyPayment) / Math.log(1 + monthlyRate);
+    return months / 12;
+  }, [loanAmount, contrib, match, interestRate]);
+
   const timeSavedYears = payoffNoMatchYears - payoffWithMatchYears;
-  const interestSaved = 7279; // keep constant for demo
-  const totalEmployerContribution = 22351; // demo figure
-  const totalSavings = 29630; // demo figure
+  
+  // Calculate interest saved
+  const interestSaved = useMemo(() => {
+    if (payoffNoMatchYears <= 0 || payoffWithMatchYears <= 0) return 0;
+    
+    // Calculate total interest paid without match
+    const totalPaidNoMatch = contrib * payoffNoMatchYears;
+    const interestPaidNoMatch = totalPaidNoMatch - loanAmount;
+    
+    // Calculate total interest paid with match
+    const totalPaidWithMatch = (contrib + match) * payoffWithMatchYears;
+    const interestPaidWithMatch = totalPaidWithMatch - loanAmount;
+    
+    return Math.max(0, interestPaidNoMatch - interestPaidWithMatch);
+  }, [loanAmount, contrib, match, payoffNoMatchYears, payoffWithMatchYears]);
+
+  // Calculate total employer contribution over loan life
+  const totalEmployerContribution = useMemo(() => {
+    return match * payoffWithMatchYears;
+  }, [match, payoffWithMatchYears]);
+
+  // Calculate total savings
+  const totalSavings = useMemo(() => {
+    return interestSaved + totalEmployerContribution;
+  }, [interestSaved, totalEmployerContribution]);
 
   useEffect(()=>{
-    // init slider track fill
+    // Initialize slider track fill
     const el = document.getElementById("contrib-range");
     if(el){
-      const pct = Math.max(0, Math.min(100, ((contrib - 500) / (10000 - 500)) * 100));
+      const maxContribution = Math.max(2000, salary * 0.05);
+      const pct = Math.max(0, Math.min(100, ((contrib - 500) / (maxContribution - 500)) * 100));
       el.style.setProperty('--_val', pct + '%');
     }
-  },[]);
+  },[contrib, salary]);
 
   const onRange = (e)=>{
     const v = Number(e.target.value);
     setContrib(v);
-    const pct = Math.max(0, Math.min(100, ((v - 500) / (10000 - 500)) * 100));
+    const maxContribution = Math.max(2000, salary * 0.05);
+    const pct = Math.max(0, Math.min(100, ((v - 500) / (maxContribution - 500)) * 100));
     e.target.style.setProperty('--_val', pct + '%');
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_.9fr] grid-gap">
-      <div className="card p-6">
-        <div className="flex items-center gap-2 mb-2">
-          <div>🧮</div>
-          <div className="h2">Loan Repayment Calculator</div>
-        </div>
-        <div className="muted mb-6">See how employer matching accelerates your loan payoff</div>
-
-        <div className="mb-2 flex justify-between text-sm">
-          <div className="muted">Annual Contribution</div>
-          <div className="font-semibold">${contrib.toLocaleString()}</div>
-        </div>
-        <input
-          id="contrib-range"
-          type="range"
-          min={500}
-          max={10000}
-          step={100}
-          defaultValue={contrib}
-          onChange={onRange}
-          className="mb-4"
-        />
-        <div className="grid gap-3">
-          <div className="card p-4" style={{background:"#f8fafc"}}>
-            <div className="flex items-center justify-between">
-              <div className="muted">Your Contribution</div>
-              <div className="font-semibold">${contrib.toLocaleString()}/year</div>
-            </div>
-          </div>
-
-          <div className="card p-4" style={{background:"var(--green-50)"}}>
-            <div className="flex items-center justify-between">
-              <div className="muted">Employer Match</div>
-              <div className="font-semibold" style={{color:"var(--green-500)"}}>
-                ${match.toLocaleString()}/year
-              </div>
-            </div>
-          </div>
-
-          <div className="card p-4">
-            <div className="flex items-center justify-between">
-              <div className="muted">Total Annual Payment</div>
-              <div className="font-semibold">${(contrib+match).toLocaleString()}/year</div>
-            </div>
+    <div className="calculator-layout">
+      {/* Left Column - Loan Repayment Calculator */}
+      <div className="calculator-column">
+        <div className="calculator-header">
+          <div className="calculator-icon">🧮</div>
+          <div>
+            <h3>Loan Repayment Calculator</h3>
+            <p>See how employer matching accelerates your loan payoff</p>
           </div>
         </div>
 
-        <div className="text-xs muted mt-4">
-          Employer matches up to 50% of your contribution, capped at $5,000/year
+        <div className="slider-section">
+          <div className="slider-header">
+            <label>Annual Contribution</label>
+            <span className="slider-value">${contrib.toLocaleString()}</span>
+          </div>
+          <input
+            id="contrib-range"
+            type="range"
+            min={500}
+            max={Math.max(2000, Math.round(salary * 0.05))}
+            step={50}
+            value={contrib}
+            onChange={onRange}
+            className="contribution-slider"
+          />
+          <p className="slider-instruction">Adjust how much you want to contribute annually</p>
         </div>
 
-        <button className="btn btn--dark w-full mt-4"
-          onClick={()=>onCalculate(contrib, match)}
-        >
+        <div className="contribution-breakdown">
+          <div className="breakdown-row">
+            <span>Your Contribution</span>
+            <span className="your-contribution">${contrib.toLocaleString()}/year</span>
+          </div>
+          <div className="breakdown-row">
+            <span>Employer Match</span>
+            <span className="employer-match">${match.toLocaleString()}/year</span>
+          </div>
+          <div className="total-payment">
+            <span>Total Annual Payment</span>
+            <span>${(contrib + match).toLocaleString()}/year</span>
+          </div>
+        </div>
+
+        <div className="match-limit">
+          Employer matches up to 5% of your salary (${Math.round(salary * 0.05).toLocaleString()}/year). You can contribute up to ${Math.max(2000, Math.round(salary * 0.05)).toLocaleString()}/year.
+        </div>
+
+        <button className="save-enroll-button" onClick={()=>onCalculate(contrib, match, payoffWithMatchYears)}>
           Save & Enroll
         </button>
       </div>
 
-      {/* Summary panel */}
-      <div className="grid gap-4">
-        <div className="card p-6">
-          <div className="h2 mb-4">Loan Payoff Summary</div>
-          <div className="flex items-center justify-between py-2 border-b" style={{borderColor:"var(--divider)"}}>
-            <div className="muted">Current Loan Balance</div>
-            <div className="font-semibold">${loanAmount.toLocaleString()}</div>
+      {/* Right Column - Loan Payoff Summary & Total Savings */}
+      <div className="summary-column">
+        <div className="summary-card">
+          <h3>Loan Payoff Summary</h3>
+          
+          <div className="summary-item">
+            <span>Current Loan Balance</span>
+            <span>${loanAmount.toLocaleString()}</span>
           </div>
-          <div className="flex items-center justify-between py-2">
-            <div className="muted">Years to Pay Off</div>
-            <div className="text-green-600 font-semibold">{payoffWithMatchYears.toFixed(1)} years</div>
+          
+          <div className="summary-item">
+            <span>Years to Pay Off</span>
+            <div className="summary-value-group">
+              <span className="green-value">{payoffWithMatchYears} years</span>
+              <span className="comparison">vs {payoffNoMatchYears} years without match</span>
+            </div>
           </div>
-          <div className="flex items-center justify-between py-2">
-            <div className="muted">Time Saved</div>
-            <div className="text-green-600 font-semibold">{timeSavedYears.toFixed(1)} years</div>
+          
+          <div className="summary-item">
+            <span>Time Saved</span>
+            <span className="green-value">{timeSavedYears} years</span>
           </div>
-          <div className="flex items-center justify-between py-2">
-            <div className="muted">Interest Saved</div>
-            <div className="text-green-600 font-semibold">~${interestSaved.toLocaleString()}</div>
+          
+          <div className="summary-item">
+            <span>Interest Saved</span>
+            <div className="summary-value-group">
+              <span className="green-value">~${interestSaved.toLocaleString()}</span>
+              <span className="comparison">Estimated at 5.5% average interest rate</span>
+            </div>
           </div>
-          <div className="flex items-center justify-between py-2">
-            <div className="muted">Total Employer Contribution</div>
-            <div className="font-semibold">${totalEmployerContribution.toLocaleString()}</div>
+          
+          <div className="summary-item">
+            <span>Total Employer Contribution</span>
+            <div className="summary-value-group">
+              <span className="green-value">${totalEmployerContribution.toLocaleString()}</span>
+              <span className="comparison">Over the life of your loan</span>
+            </div>
           </div>
-        </div>
 
-        <div className="card p-6" style={{background:"var(--green-50)"}}>
-          <div className="muted mb-1">Total Savings</div>
-          <div className="text-2xl font-bold" style={{color:"var(--green-500)"}}>
-            ${totalSavings.toLocaleString()}
+          <div className="total-savings-section">
+            <h4>Total Savings</h4>
+            <div className="total-savings-value">${totalSavings.toLocaleString()}</div>
+            <p>Through employer matching and reduced interest</p>
           </div>
-          <div className="text-xs muted">Through employer matching and reduced interest</div>
         </div>
       </div>
     </div>

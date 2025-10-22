@@ -26,7 +26,7 @@ function parseCSV(text){
   });
 }
 
-export default function CSVUploader({ onUpload }){
+export default function CSVUploader({ onUpload, onUploadToServer }){
   const fileRef = useRef(null);
   const [error, setError] = useState("");
 
@@ -35,9 +35,13 @@ export default function CSVUploader({ onUpload }){
     const f = e.target.files?.[0];
     if(!f) return;
     try{
-      const text = await f.text();
-      const rows = parseCSV(text);
-      onUpload?.(rows);
+      if (onUploadToServer) {
+        await onUploadToServer(f);
+      } else {
+        const text = await f.text();
+        const rows = parseCSV(text);
+        onUpload?.(rows);
+      }
     }catch(err){
       setError("Could not parse CSV. Ensure headers and numeric values are valid.");
     }finally{

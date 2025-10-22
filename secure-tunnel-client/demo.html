@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔒 Secure Tunnel Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .demo-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        
+        .demo-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+        
+        .demo-subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 32px;
+        }
+        
+        .demo-steps {
+            text-align: left;
+            margin-bottom: 32px;
+        }
+        
+        .demo-step {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .demo-step h3 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .demo-step p {
+            color: #666;
+            margin: 0;
+        }
+        
+        .demo-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .demo-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .demo-btn.secondary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .security-features {
+            background: rgba(79, 172, 254, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 24px;
+        }
+        
+        .security-features h3 {
+            color: #333;
+            margin-bottom: 12px;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 8px;
+        }
+        
+        .feature-item {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1 class="demo-title">🔒 Secure Tunnel Demo</h1>
+        <p class="demo-subtitle">Military-grade secure file sharing with end-to-end encryption</p>
+        
+        <div class="demo-steps">
+            <div class="demo-step">
+                <h3>1️⃣ Create Secure Tunnel</h3>
+                <p>Admin creates a tunnel in the main application and shares the tunnel ID</p>
+            </div>
+            
+            <div class="demo-step">
+                <h3>2️⃣ Join Tunnel</h3>
+                <p>Enter the tunnel ID and your name to connect securely</p>
+            </div>
+            
+            <div class="demo-step">
+                <h3>3️⃣ Share Files</h3>
+                <p>Drag & drop files or select files to share with end-to-end encryption</p>
+            </div>
+            
+            <div class="demo-step">
+                <h3>4️⃣ Secure Chat</h3>
+                <p>Communicate through encrypted messages in real-time</p>
+            </div>
+        </div>
+        
+        <div class="demo-actions">
+            <a href="index.html" class="demo-btn">🚀 Launch Client</a>
+            <a href="README.md" class="demo-btn secondary">📖 Read Documentation</a>
+        </div>
+        
+        <div class="security-features">
+            <h3>🛡️ Security Features</h3>
+            <div class="feature-list">
+                <div class="feature-item">🔐 AES-256 Encryption</div>
+                <div class="feature-item">🛡️ Zero-Knowledge</div>
+                <div class="feature-item">🔒 Military-Grade</div>
+                <div class="feature-item">📊 File Integrity</div>
+                <div class="feature-item">🚀 Real-Time</div>
+                <div class="feature-item">💬 Encrypted Chat</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

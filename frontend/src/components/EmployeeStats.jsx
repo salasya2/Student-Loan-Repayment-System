@@ -6,14 +6,18 @@ import {
 
 export default function EmployeeStats({ employees }){
   const participation = [
-    { name: "Opted In", value: employees.filter(e=>e.optedIn).length },
-    { name: "Not Opted In", value: employees.filter(e=>e.hasLoan && !e.optedIn).length },
-    { name: "No Loan", value: employees.filter(e=>!e.hasLoan).length },
+    { name: "Opted In", value: employees.filter(e=>e.optedIn === true).length },
+    { name: "Not Opted In", value: employees.filter(e=>e.hasLoan === true && e.optedIn !== true).length },
+    { name: "No Loan", value: employees.filter(e=>e.hasLoan !== true).length },
   ];
 
   const contrib = employees
-    .filter(e=>e.hasLoan)
-    .map(e=>({ name: e.name, Employee: e.annualContribution, Match: e.employerMatch }));
+    .filter(e=>e.hasLoan === true)
+    .map(e=>({ 
+      name: e.name || "Unknown", 
+      Employee: e.annualContribution || 0, 
+      Match: e.employerMatch || 0 
+    }));
 
   const COLORS = ["#22c55e", "#9ca3af", "#e5e7eb"]; // green, gray, light gray
 

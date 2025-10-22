@@ -1,0 +1,26 @@
+🔒 Secure Tunnel Test File
+
+This is a test file to demonstrate the secure file sharing capabilities.
+
+Features being tested:
+✅ End-to-end encryption
+✅ File integrity verification
+✅ Secure transmission
+✅ Zero-knowledge architecture
+
+File Information:
+- Created: 2025-01-07
+- Purpose: Demonstration and testing
+- Security Level: Military-grade (AES-256)
+
+Instructions:
+1. Share this file through the secure tunnel
+2. Verify it's received correctly on the other end
+3. Check that the file content is identical
+4. Confirm encryption/decryption worked properly
+
+This file can be used to test the secure tunnel functionality without sharing sensitive data.
+
+---
+Secure Tunnel Client Demo
+End-to-End Encrypted File Sharing

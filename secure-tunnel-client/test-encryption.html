@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔒 Encryption Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        
+        .test-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 24px;
+        }
+        
+        .test-area {
+            border: 2px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px;
+            margin: 20px 0;
+            background: rgba(102, 126, 234, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .test-area:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .test-results {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .test-success {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .test-error {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        
+        .test-info {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🔒 Encryption Test</h1>
+        <p>Test the file encryption functionality</p>
+        
+        <div class="test-area" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size: 2rem; margin-bottom: 16px;">📁</div>
+            <p>Click here or drag a file to test encryption</p>
+            <input type="file" id="fileInput" onchange="testEncryption()">
+        </div>
+        
+        <div class="test-results" id="testResults" style="display: none;">
+            <div id="testStatus"></div>
+            <div id="testDetails"></div>
+        </div>
+    </div>
+
+    <script src="security-utils.js"></script>
+    <script>
+        function testEncryption() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+            
+            const resultsDiv = document.getElementById('testResults');
+            const statusDiv = document.getElementById('testStatus');
+            const detailsDiv = document.getElementById('testDetails');
+            
+            resultsDiv.style.display = 'block';
+            statusDiv.innerHTML = '⏳ Testing encryption...';
+            detailsDiv.innerHTML = '';
+            
+            // Test the encryption process
+            testFileEncryption(file)
+                .then(result => {
+                    statusDiv.innerHTML = '<span class="test-success">✅ Encryption test passed!</span>';
+                    detailsDiv.innerHTML = `
+                        <div class="test-info">
+                            <strong>File:</strong> ${file.name}<br>
+                            <strong>Size:</strong> ${securityUtils.formatFileSize(file.size)}<br>
+                            <strong>Original Hash:</strong> ${result.originalHash.substring(0, 16)}...<br>
+                            <strong>Encrypted Size:</strong> ${result.encryptedData.length} characters<br>
+                            <strong>Decrypted Hash:</strong> ${result.decryptedHash.substring(0, 16)}...<br>
+                            <strong>Hash Match:</strong> ${result.hashMatch ? '✅ Yes' : '❌ No'}
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    statusDiv.innerHTML = '<span class="test-error">❌ Encryption test failed!</span>';
+                    detailsDiv.innerHTML = `
+                        <div class="test-info">
+                            <strong>Error:</strong> ${error.message}
+                        </div>
+                    `;
+                });
+        }
+        
+        async function testFileEncryption(file) {
+            try {
+                // Calculate original hash
+                const originalHash = await securityUtils.calculateFileHash(file);
+                
+                // Generate encryption key
+                const key = securityUtils.generateSecureKey();
+                
+                // Encrypt file
+                const encryptedData = await securityUtils.encryptFile(file, key);
+                
+                // Decrypt file
+                const decryptedWordArray = securityUtils.decryptFile(encryptedData, key);
+                
+                // Convert back to ArrayBuffer
+                const decryptedBuffer = securityUtils.wordArrayToArrayBuffer(decryptedWordArray);
+                
+                // Create file from decrypted data
+                const decryptedBlob = new Blob([decryptedBuffer], { type: file.type });
+                const decryptedFile = new File([decryptedBlob], file.name, { type: file.type });
+                
+                // Calculate decrypted hash
+                const decryptedHash = await securityUtils.calculateFileHash(decryptedFile);
+                
+                return {
+                    originalHash,
+                    encryptedData,
+                    decryptedHash,
+                    hashMatch: originalHash === decryptedHash
+                };
+            } catch (error) {
+                console.error('Test error:', error);
+                throw error;
+            }
+        }
+        
+        // Enable drag and drop
+        const testArea = document.querySelector('.test-area');
+        
+        testArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            testArea.style.background = 'rgba(102, 126, 234, 0.15)';
+        });
+        
+        testArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            testArea.style.background = 'rgba(102, 126, 234, 0.05)';
+        });
+        
+        testArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            testArea.style.background = 'rgba(102, 126, 234, 0.05)';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                testEncryption();
+            }
+        });
+    </script>
+</body>
+</html>
